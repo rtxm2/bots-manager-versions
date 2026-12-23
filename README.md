@@ -1,8 +1,8 @@
-# Bots Manadger
+# Bots Manager
 
 Pilotez jusqu'à 64 bots Minecraft Java (comptes hors ligne) depuis une seule fenêtre Windows.
 
-## [⬇ Télécharger l'installeur](https://github.com/rtxm2/bots-manadger-versions/releases/latest/download/Installeur.Bots.Manadger.exe)
+## [⬇ Télécharger l'installeur](https://github.com/rtxm2/bots-manager-versions/releases/latest/download/Installeur.Bots.Manager.exe)
 
 Pour Windows 10 et 11, en 64 bits. Aucun droit d'administrateur n'est demandé.
 
@@ -10,9 +10,9 @@ Pour Windows 10 et 11, en 64 bits. Aucun droit d'administrateur n'est demandé.
 
 1. Téléchargez l'installeur et ouvrez-le.
 2. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Ce message apparaît parce que le programme n'a pas de signature payante.
-3. Cliquez sur **Ouvrir Bots Manadger** à la fin : le launcher télécharge l'application (environ 11 Mo) et l'ouvre.
+3. Cliquez sur **Ouvrir Bots Manager** à la fin : le launcher télécharge l'application (environ 11 Mo) et l'ouvre.
 
-Ensuite, passez par le raccourci **Bots Manadger**, sur le Bureau ou dans le menu Démarrer.
+Ensuite, passez par le raccourci **Bots Manager**, sur le Bureau ou dans le menu Démarrer.
 
 ## Mises à jour
 
@@ -38,16 +38,16 @@ Pour les emporter sur un autre PC, ouvrez la page des bots, partie **Sauvegarde 
 
 ## Désinstaller
 
-Dans les Paramètres de Windows, rubrique **Applications**, choisissez **Bots Manadger (launcher)**. Vos bots et réglages sont conservés.
+Dans les Paramètres de Windows, rubrique **Applications**, choisissez **Bots Manager (launcher)**. Vos bots et réglages sont conservés.
 
 ## En cas de problème
 
 | Message ou situation | Que faire |
 |---|---|
-| « Bots Manadger est déjà ouvert » | Fermez l'application, puis cliquez sur **Réessayer**. |
-| « Impossible de télécharger Bots Manadger » | Vérifiez votre connexion Internet, puis cliquez sur **Réessayer**. |
+| « Bots Manager est déjà ouvert » | Fermez l'application, puis cliquez sur **Réessayer**. |
+| « Impossible de télécharger Bots Manager » | Vérifiez votre connexion Internet, puis cliquez sur **Réessayer**. |
 | « Il manque WebView2 » | Installez le composant Microsoft dont le téléchargement s'ouvre, puis cliquez sur **Réessayer**. |
 
 ## Les autres fichiers
 
-Dans les [versions publiées](https://github.com/rtxm2/bots-manadger-versions/releases), seul `Installeur.Bots.Manadger.exe` est à télécharger. Les autres fichiers servent au launcher. Ce dépôt ne contient pas le code source.
+Dans les [versions publiées](https://github.com/rtxm2/bots-manager-versions/releases), seul `Installeur.Bots.Manager.exe` est à télécharger. Les autres fichiers servent au launcher. Ce dépôt ne contient pas le code source.
