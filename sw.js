@@ -4,18 +4,18 @@
 "use strict";
 
 const FILES = {
-  "app.js": "1c15014b3ada481b149ef93157a90002503ca1082543f170ca72a8f0ed02536c",
+  "app.js": "e795406b068f33e63c6e300db0a59e2f4e1eb5998063b6ce5e415d83129d0d4e",
   "app.css": "3f307a3d4440419f644a22d4dfdc4ba3b2da1b262295e71bf4a23e54f42b745e",
   "fonts.css": "44510a57e88fc867ed5cacf671efa484bcc10f8617f6586d98a6a7416ddebb09",
   "bridge.js": "7c3e60187db67985ef3f1439849bac7e209f1e059ef393a651e941667b1c0dbd",
   "icon-180.png": "eb9eab96fa16d9e43c55e6f07767134132f1b55af9c3cf72404f57d959724f4f",
   "icon-512.png": "77a75919f0cab6192e47d49680cba1bcd146986b95af8116210fb0c0c386c3f5",
-  "index.html": "b631216cd7fbfcc5bcd7fa80a3d54dc48c0abab5bda287f49617c0bc52549500",
+  "index.html": "f1ff4124c8489c6059740294a34cf4260478b28968a8d6890ce6aeabb7906df3",
   "ios.css": "a2a759bf89936d53419c150d5ae7d471296dcdcf4a18a24c87c5d8220234b2b5",
   "launcher.js": "b4cf3e97cf9e1349f9c45f615646557c8f21e2c2df73fc15239917a9fd1c1e39",
   "manifest.webmanifest": "9c956a7d2d7ba60597e82ed7342f8eecfa132e5a11bda39f4d26aa40e34098ab"
 }; // { nom: sha256 }
-const CACHE = "bots-manager-c1bd4e238144eafe";
+const CACHE = "bots-manager-1c3450d098fa8028";
 
 async function take(cache, [name, sha256]) {
   // l'empreinte dans l'adresse évite de recevoir l'ancien fichier, resté dans un cache intermédiaire

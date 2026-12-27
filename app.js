@@ -96,9 +96,10 @@ const bots = () => view.data?.bots ?? [];
 const selected = () => bots().filter((b) => !view.off.has(b.name));
 const targets = () => selected().map((b) => b.i);
 
-async function order(cmd, extra = {}, done) {
-  const to = targets(), pc = view;
-  if (!to.length) return toast("Aucun bot coché", true);
+// `to` : donné quand l'ordre ne vise pas les bots cochés
+async function order(cmd, extra = {}, done, to = null) {
+  const pc = view;
+  if (!to && !(to = targets()).length) return toast("Aucun bot coché", true);
   const r = await rpc(cmd, { targets: to, ...extra }, pc);
   if (!r.ok) return toast(r.error || "Impossible", true);
   if (done) toast(done);
@@ -142,7 +143,7 @@ async function poll(pc = view) {
     const r = await rpc("state", { ...pc.cursor, roster: pc === view && ui.tab === "players" }, pc);
     if (r.ok) {
       const d = r.data;
-      if (pc.cursor.boot !== d.boot) { pc.chat = []; pc.actions = []; }
+      if (pc.cursor.boot !== d.boot) { pc.chat = []; pc.actions = []; pc.cursor = {}; } // PC relancé : ses numéros repartent de zéro
       pc.chat.push(...d.chat); pc.actions.push(...d.actions);
       pc.chat.splice(0, pc.chat.length - 300); pc.actions.splice(0, pc.actions.length - 200);
       pc.cursor = { boot: d.boot, after_chat: pc.chat.at(-1)?.id ?? pc.cursor.after_chat ?? 0, after_action: pc.actions.at(-1)?.id ?? pc.cursor.after_action ?? 0 };
@@ -251,13 +252,17 @@ const runningSequences = () => new Set(bots().map((b) => b.sequence).filter(Bool
 function seqButton(q, running, question, yes) {
   return h("button", { class: `seqbtn ${running.has(q.name) ? "running" : ""}`, onclick: () => {
     const n = targets().length;
-    if (!n) return toast("Aucun bot coché", true);
+    if (!n && !q.orchestra) return toast("Aucun bot coché", true);
     // une séquence peut dépenser ou envoyer de l'argent : toujours confirmer
-    confirmBox(question(n), yes, () => order("run_sequence", { name: q.name }, "Séquence lancée"));
+    // `orchestra` : elle choisit elle-même ses bots, les cases cochées ne comptent pas
+    confirmBox(question(q.orchestra ? "" : ` sur ${n} bot(s)`) + (q.orchestra ? " Cette séquence choisit elle-même ses bots." : ""), yes,
+      () => order("run_sequence", { name: q.name }, "Séquence lancée", q.orchestra ? [] : null));
   } }, h("span", {}, q.icon || (isPotion(q) ? "🧪" : "▶")), h("span", {}, q.name));
 }
 
-const stopButton = () => h("button", { class: "btn danger wide", onclick: () => order("stop_sequences", {}, "Arrêt demandé") }, "■ Arrêter les séquences des bots cochés");
+// une séquence qui choisit ses bots en fait jouer d'autres que les cochés : l'arrêt vise alors tout le monde
+const stopButton = () => h("button", { class: "btn danger wide", onclick: () => order("stop_sequences", {}, "Arrêt demandé", view.data.conductor ? bots().map((b) => b.i) : null) },
+  view.data.conductor ? "■ Arrêter les séquences de tous les bots" : "■ Arrêter les séquences des bots cochés");
 
 const PAGES = {
   bots() {
@@ -286,7 +291,7 @@ const PAGES = {
   potions() {
     const list = view.data.sequences.filter(isPotion), running = runningSequences();
     return [selection(), stopButton(),
-      list.map((q) => seqButton(q, running, (n) => `Acheter « ${q.name} » sur ${n} bot(s) ? Chaque bot dépense ses points.`, "Acheter et boire")),
+      list.map((q) => seqButton(q, running, (on) => `Acheter « ${q.name} »${on} ? Chaque bot dépense ses points.`, "Acheter et boire")),
       !list.length && h("p", { class: "muted" }, "Aucune potion : sur le PC, donne l'icône 🧪 à une séquence d'achat."),
       list.length > 0 && h("p", { class: "muted small" }, "Le temps de potion restant est dans l'onglet « Argent ».")];
   },
@@ -296,7 +301,7 @@ const PAGES = {
     return [selection(), stopButton(),
       [...folders].sort(([a], [b]) => a.localeCompare(b)).map(([folder, list]) => [
         folder && h("h2", {}, folder),
-        list.map((q) => seqButton(q, running, (n) => `Lancer « ${q.name} » sur ${n} bot(s) ?`, "Lancer"))]),
+        list.map((q) => seqButton(q, running, (on) => `Lancer « ${q.name} »${on} ?`, "Lancer"))]),
       !others.length && h("p", { class: "muted" }, "Aucune séquence sur le PC.")];
   },
   chat() {
@@ -368,14 +373,21 @@ function buildFrame() {
     if (!text) return;
     const to = targets(), pc = view;
     if (!to.length) return toast("Aucun bot coché", true);
-    const r = await rpc("chat", { targets: to, text }, pc);
-    if (r.ok) { input.value = ""; poll(pc); } else toast(r.error || "Impossible", true);
+    // à distance, la réponse met plus d'une seconde : un second appui n'envoie pas deux fois la même commande
+    go.disabled = true;
+    try {
+      const r = await rpc("chat", { targets: to, text }, pc);
+      if (!r.ok) return toast(r.error || "Impossible", true);
+      if (input.value.trim() === text) input.value = ""; // sinon, le message suivant est déjà commencé
+      poll(pc);
+    } finally { go.disabled = false; }
   };
+  const go = h("button", { class: "btn primary" }, "Envoyer");
   const f = {
     status: h("div", { class: "status" }),
     pcs: h("div", { class: "chips pcs" }),
     page: h("section", {}),
-    composer: h("form", { class: "composer", onsubmit: send }, input, h("button", { class: "btn primary" }, "Envoyer")),
+    composer: h("form", { class: "composer", onsubmit: send }, input, go),
     bar: h("div", { class: "bar" },
       h("button", { class: "btn primary", onclick: () => order("connect", {}, "Connexion demandée") }, "Connecter"),
       h("button", { class: "btn danger", onclick: () => order("disconnect", {}, "Déconnexion demandée") }, "Déconnecter")),
@@ -411,12 +423,14 @@ function render(changedTab = false) {
   frame.tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.tab === ui.tab));
   const log = frame.page.querySelector("#log");
   const stick = changedTab || !log || frame.page.scrollHeight - frame.page.scrollTop - frame.page.clientHeight < 60;
-  const top = frame.page.scrollTop;
+  const top = frame.page.scrollTop, strip = frame.page.querySelector(".chips.scroll")?.scrollLeft ?? 0;
   frame.page.classList.toggle("stale", !view.link.ok);
   frame.page.replaceChildren(...(view.data ? PAGES[ui.tab]().flat(3).filter(Boolean) : [h("p", { class: "muted" }, view.link.text)]));
   if (view.link.hint) frame.page.prepend(h("p", { class: "muted small" }, view.link.hint));
   if (view.link.revoked) frame.page.prepend(h("button", { class: "btn primary wide repair", onclick: addPc }, "Refaire l'appairage"));
   const isLog = ui.tab === "chat" || ui.tab === "journal";
+  const chips = frame.page.querySelector(".chips.scroll");
+  if (chips) chips.scrollLeft = strip; // la rangée de raccourcis reste où on l'a fait défiler
   frame.page.scrollTop = changedTab && !isLog ? 0 : isLog && stick ? frame.page.scrollHeight : top;
 }
 
