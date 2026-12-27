@@ -6,9 +6,9 @@
   /** Les relais annoncés par le PC, et leur adresse pour une page web. */
   const RELAYS = {
     "mqtts://broker.emqx.io:8883": "wss://broker.emqx.io:8084/mqtt",
-    "mqtts://broker.hivemq.com:8883": "wss://broker.hivemq.com:8884/mqtt",
+    "mqtts://broker.hivemq.com:8883": "wss://mqtt-dashboard.com:8884/mqtt", // le même relais : sous son autre nom, le moteur de Safari échoue
   };
-  const CONNECT_TIMEOUT = 6000, ANSWER_TIMEOUT = 6000, PAIR_TIMEOUT = 8000, IDLE_LIMIT = 20_000, MAX_MESSAGE = 4_000_000;
+  const CONNECT_TIMEOUT = 6000, ANSWER_TIMEOUT = 6000, PAIR_TIMEOUT = 8000, IDLE_LIMIT = 20_000, SECOND_RELAY_AFTER = 2500, MAX_MESSAGE = 4_000_000;
 
   const utf8 = new TextEncoder(), text = new TextDecoder();
   const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -163,28 +163,39 @@
       return relay;
     }
 
+    /** `null` : pas joint par ce relais, on peut essayer l'autre. */
+    async attempt(url, cmd, args) {
+      const k = this.kept;
+      for (let round = 0; round < 2; round++) {
+        const body = await seal(k.key, `bm1|req|${k.device}`, { ts: Date.now() + (k.offset ?? 0), cmd, args });
+        const aad = `bm1|res|${k.device}|${hex(body.subarray(0, 12))}`;
+        const { got, sent } = await this.relay(url).ask(body, ANSWER_TIMEOUT, (answer) => unseal(k.key, aad, answer));
+        if (!got) return sent && cmd !== "state" ? failure("Réponse perdue : vérifie l'état avant de recommencer.") : null;
+        if (!got.clock) return { url, ...got };
+        k.offset = got.now - Date.now();
+        await this.save();
+      }
+      return null;
+    }
+
     async call(cmd, args) {
       const k = this.kept;
       // une liste vide ne doit pas couper le PC pour toujours : on n'a pas de Wi-Fi pour le retrouver
-      const known = k.relays?.length ? k.relays : Object.keys(RELAYS);
-      for (const url of [...known].sort((a, b) => (b === k.last) - (a === k.last))) {
-        for (let round = 0; round < 2; round++) {
-          const body = await seal(k.key, `bm1|req|${k.device}`, { ts: Date.now() + (k.offset ?? 0), cmd, args });
-          const aad = `bm1|res|${k.device}|${hex(body.subarray(0, 12))}`;
-          const { got, sent } = await this.relay(url).ask(body, ANSWER_TIMEOUT, (answer) => unseal(k.key, aad, answer));
-          if (!got) {
-            if (sent && cmd !== "state") return failure("Réponse perdue : vérifie l'état avant de recommencer.");
-            break;
-          }
-          if (got.clock) { k.offset = got.now - Date.now(); await this.save(); continue; }
-          const { net, ...answer } = got;
-          const changed = (net && this.remember(net)) || k.last !== url;
-          k.last = url;
-          if (changed && pcs.get(k.id) === this) await this.save();
-          return { ...answer, via: "internet", pc: k.name };
-        }
-      }
-      return { ok: false, offline: true, error: "PC injoignable" };
+      const urls = [...(k.relays?.length ? k.relays : Object.keys(RELAYS))].sort((a, b) => (b === k.last) - (a === k.last));
+      let got = null;
+      if (cmd === "state") {
+        // sans danger en double : si le premier relais tarde, on interroge aussi l'autre
+        got = await Promise.any(urls.map(async (url, i) => {
+          if (i) await new Promise((r) => setTimeout(r, i * SECOND_RELAY_AFTER));
+          return (!got && await this.attempt(url, cmd, args)) || Promise.reject();
+        }).map((one) => one.then((answer) => (got ??= answer)))).catch(() => null);
+      } else for (const url of urls) if ((got = await this.attempt(url, cmd, args))) break;
+      if (!got) return { ok: false, offline: true, error: "PC injoignable" };
+      const { net, url, ...answer } = got;
+      const changed = (net && this.remember(net)) || (url && k.last !== url);
+      k.last = url ?? k.last;
+      if (changed && pcs.get(k.id) === this) await this.save();
+      return { ...answer, via: "internet", pc: k.name };
     }
   }
 
