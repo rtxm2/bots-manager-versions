@@ -69,7 +69,7 @@
   // Appairer dans l'onglet Safari ne servirait à rien : l'application de l'écran d'accueil a sa propre
   // mémoire, et Safari efface celle d'un site qu'on n'a pas ouvert depuis 7 jours.
   function installPage() {
-    const el = (tag, text, ...kids) => { const e = document.createElement(tag); e.append(text.replaceAll("« ", "«\u00a0").replaceAll(" »", "\u00a0»"), ...kids); return e; };
+    const el = (tag, text = "", ...kids) => { const e = document.createElement(tag); e.append(text.replaceAll("« ", "«\u00a0").replaceAll(" »", "\u00a0»"), ...kids); return e; };
     const page = el("main", "",
       Object.assign(el("div"), { className: "logo" }),
       el("h1", "Bots Manager"),

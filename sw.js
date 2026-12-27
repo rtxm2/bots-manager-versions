@@ -10,12 +10,12 @@ const FILES = {
   "bridge.js": "41ecf47a92a7f2642ecd78ec7ec5f20920b05d3ac5960d76760ef2f6c67ae022",
   "icon-180.png": "eb9eab96fa16d9e43c55e6f07767134132f1b55af9c3cf72404f57d959724f4f",
   "icon-512.png": "77a75919f0cab6192e47d49680cba1bcd146986b95af8116210fb0c0c386c3f5",
-  "index.html": "f6d680fce7df830778aeb89f3e7e4e5e40db700a555463061e11285a648d665d",
+  "index.html": "38061e912d3e81a83382af4a4eaadc12e7aafbc07ae0f9030216cde40d9025b3",
   "ios.css": "a2a759bf89936d53419c150d5ae7d471296dcdcf4a18a24c87c5d8220234b2b5",
-  "launcher.js": "8fee030d6c9937d0de808c34b28a80e7f94be2ba380a844218f423b20b27da24",
+  "launcher.js": "b4cf3e97cf9e1349f9c45f615646557c8f21e2c2df73fc15239917a9fd1c1e39",
   "manifest.webmanifest": "9c956a7d2d7ba60597e82ed7342f8eecfa132e5a11bda39f4d26aa40e34098ab"
 }; // { nom: sha256 }
-const CACHE = "bots-manager-940c48a20336c5dd";
+const CACHE = "bots-manager-c8eb76e966c6e712";
 
 async function take(cache, [name, sha256]) {
   // l'empreinte dans l'adresse évite de recevoir l'ancien fichier, resté dans un cache intermédiaire
