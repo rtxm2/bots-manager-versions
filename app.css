@@ -77,13 +77,14 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
 [hidden] { display: none !important; }
 
 /* Onglets du bas, avec leurs icônes dessinées en CSS */
-nav { display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px 8px; border-top: 1px solid var(--line); background: #0d121e; }
-nav button { display: grid; justify-items: center; gap: 3px; background: none; border: 0; color: var(--muted); padding: 0; font-size: 11px; font-weight: 700; }
+nav { display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px 4px 8px; border-top: 1px solid var(--line); background: #0d121e; }
+nav button { display: grid; justify-items: center; gap: 3px; background: none; border: 0; color: var(--muted); padding: 0; font-size: 10px; font-weight: 700; }
 nav button::before { content: ""; width: 46px; height: 28px; border-radius: 99px; background: currentColor; -webkit-mask: var(--ico) center / 20px no-repeat; mask: var(--ico) center / 20px no-repeat; }
 nav button.active { color: var(--accent); }
 nav button.active::before { transform: scale(1.12); }
 nav button[data-tab="bots"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9h14v11H5z M12 5v4 M9 13.5h.01 M15 13.5h.01 M9.5 17h5'/%3E%3C/svg%3E"); }
 nav button[data-tab="wealth"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M15 9c-.6-1-1.7-1.500-3-1.500-1.700 0-3 .9-3 2.2s1.300 1.900 3 2.300 3 1 3 2.300-1.300 2.200-3 2.200c-1.300 0-2.500-.6-3-1.600 M12 5.500v2 M12 16.500v2'/%3E%3C/svg%3E"); }
+nav button[data-tab="potions"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6 M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2l-5-10V3 M7.5 15h9'/%3E%3C/svg%3E"); }
 nav button[data-tab="sequences"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M10 8l6 4-6 4z'/%3E%3C/svg%3E"); }
 nav button[data-tab="chat"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E"); }
 nav button[data-tab="journal"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13 M8 12h13 M8 18h13 M3.500 6h.01 M3.500 12h.01 M3.500 18h.01'/%3E%3C/svg%3E"); }

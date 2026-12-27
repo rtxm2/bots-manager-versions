@@ -243,6 +243,22 @@ function selection() {
     h("span", { class: "muted small count" }, `${n} / ${all.length} cochés`));
 }
 
+// Comme sur le PC : une séquence à icône potion (ou du dossier « Boosters ») est rangée dans « Potions ».
+const isPotion = (q) => q.icon === "🧪" || q.folder === "Boosters" || !!q.folder?.startsWith("Boosters/");
+
+const runningSequences = () => new Set(bots().map((b) => b.sequence).filter(Boolean).concat(view.data.conductor ?? []));
+
+function seqButton(q, running, question, yes) {
+  return h("button", { class: `seqbtn ${running.has(q.name) ? "running" : ""}`, onclick: () => {
+    const n = targets().length;
+    if (!n) return toast("Aucun bot coché", true);
+    // une séquence peut dépenser ou envoyer de l'argent : toujours confirmer
+    confirmBox(question(n), yes, () => order("run_sequence", { name: q.name }, "Séquence lancée"));
+  } }, h("span", {}, q.icon || (isPotion(q) ? "🧪" : "▶")), h("span", {}, q.name));
+}
+
+const stopButton = () => h("button", { class: "btn danger wide", onclick: () => order("stop_sequences", {}, "Arrêt demandé") }, "■ Arrêter les séquences des bots cochés");
+
 const PAGES = {
   bots() {
     const d = view.data, online = bots().filter((b) => b.state === "in_game").length;
@@ -267,20 +283,21 @@ const PAGES = {
         h("div", { class: "line potion" }, h("span", { class: "muted" }, "Potion restante"), h("strong", {}, potionLeft(b.keys, view.data.now))))),
       h("p", { class: "muted small" }, "Clés, argent et points tels que le serveur les a répondus aux bots. « — » : pas encore demandé, ou pas de réponse.")];
   },
+  potions() {
+    const list = view.data.sequences.filter(isPotion), running = runningSequences();
+    return [selection(), stopButton(),
+      list.map((q) => seqButton(q, running, (n) => `Acheter « ${q.name} » sur ${n} bot(s) ? Chaque bot dépense ses points.`, "Acheter et boire")),
+      !list.length && h("p", { class: "muted" }, "Aucune potion : sur le PC, donne l'icône 🧪 à une séquence d'achat."),
+      list.length > 0 && h("p", { class: "muted small" }, "Le temps de potion restant est dans l'onglet « Argent ».")];
+  },
   sequences() {
-    const d = view.data, running = new Set(bots().map((b) => b.sequence).filter(Boolean).concat(d.conductor ?? []));
-    const folders = Map.groupBy ? Map.groupBy(d.sequences, (q) => q.folder) : d.sequences.reduce((m, q) => m.set(q.folder, [...(m.get(q.folder) ?? []), q]), new Map());
-    return [selection(),
-      h("button", { class: "btn danger wide", onclick: () => order("stop_sequences", {}, "Arrêt demandé") }, "■ Arrêter les séquences des bots cochés"),
+    const d = view.data, running = runningSequences(), others = d.sequences.filter((q) => !isPotion(q));
+    const folders = Map.groupBy ? Map.groupBy(others, (q) => q.folder) : others.reduce((m, q) => m.set(q.folder, [...(m.get(q.folder) ?? []), q]), new Map());
+    return [selection(), stopButton(),
       [...folders].sort(([a], [b]) => a.localeCompare(b)).map(([folder, list]) => [
         folder && h("h2", {}, folder),
-        list.map((q) => h("button", { class: `seqbtn ${running.has(q.name) ? "running" : ""}`, onclick: () => {
-          const n = targets().length;
-          if (!n) return toast("Aucun bot coché", true);
-          // une séquence peut dépenser ou envoyer de l'argent : toujours confirmer
-          confirmBox(`Lancer « ${q.name} » sur ${n} bot(s) ?`, "Lancer", () => order("run_sequence", { name: q.name }, "Séquence lancée"));
-        } }, h("span", {}, q.icon || "▶"), h("span", {}, q.name)))]),
-      !d.sequences.length && h("p", { class: "muted" }, "Aucune séquence sur le PC.")];
+        list.map((q) => seqButton(q, running, (n) => `Lancer « ${q.name} » sur ${n} bot(s) ?`, "Lancer"))]),
+      !others.length && h("p", { class: "muted" }, "Aucune séquence sur le PC.")];
   },
   chat() {
     const d = view.data;
@@ -319,7 +336,7 @@ const PAGES = {
   },
 };
 
-const TABS = [["bots", "Bots"], ["wealth", "Argent"], ["sequences", "Séquences"], ["chat", "Chat"], ["journal", "Journal"], ["players", "Joueurs"]];
+const TABS = [["bots", "Bots"], ["wealth", "Argent"], ["potions", "Potions"], ["sequences", "Séquences"], ["chat", "Chat"], ["journal", "Journal"], ["players", "Joueurs"]];
 
 function confirmBox(text, yes, run) {
   const box = h("div", { class: "modal" }, h("div", {}, h("p", {}, text),
