@@ -14,6 +14,20 @@ Pour Windows 10 et 11, en 64 bits. Aucun droit d'administrateur n'est demandé.
 
 Ensuite, passez par le raccourci **Bots Manager**, sur le Bureau ou dans le menu Démarrer.
 
+## Piloter les bots depuis un téléphone
+
+Le PC doit rester allumé, avec Bots Manager ouvert. Dans ses **Paramètres**, cochez **Piloter les bots depuis mon téléphone**.
+
+**iPhone**
+
+1. Ouvrez <https://rtxm2.github.io/bots-manager-versions/> dans Safari, puis **Partager** et **Sur l'écran d'accueil**.
+2. Ouvrez l'icône **Bots Manager**.
+3. Sur le PC, choisissez **Appairer à distance ou un iPhone** et saisissez le code sur l'iPhone.
+
+L'application iPhone se met à jour toute seule, à chaque ouverture.
+
+**Android** : installez [Bots.Manager.apk](https://github.com/rtxm2/bots-manager-versions/releases/latest/download/Bots.Manager.apk), puis **Appairer un téléphone** sur le PC. Pour une nouvelle version, installez le nouveau fichier par-dessus.
+
 ## Mises à jour
 
 Elles sont automatiques. À chaque ouverture, le launcher cherche la dernière version, la télécharge si besoin et vérifie le fichier reçu avant de l'installer. Sans Internet, la version déjà installée s'ouvre.
@@ -50,4 +64,4 @@ Dans les Paramètres de Windows, rubrique **Applications**, choisissez **Bots Ma
 
 ## Les autres fichiers
 
-Dans les [versions publiées](https://github.com/rtxm2/bots-manager-versions/releases), seul `Installeur.Bots.Manager.exe` est à télécharger. Les autres fichiers servent au launcher. Ce dépôt ne contient pas le code source.
+Dans les [versions publiées](https://github.com/rtxm2/bots-manager-versions/releases), seul `Installeur.Bots.Manager.exe` est à télécharger sur un PC (et `Bots.Manager.apk` sur un téléphone Android). Les autres fichiers servent au launcher. Ce dépôt ne contient pas le code source.
