@@ -1,0 +1,24 @@
+/* Ce que l'iPhone demande en plus de app.css, partagé avec Android. */
+html, body { height: 100vh; height: 100dvh; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+#app { height: var(--visible, 100%); }
+#app:empty { display: none; }
+button, label, nav, header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+input:not([type]) { font-size: 16px; } /* en dessous, Safari zoome sur le champ */
+header { padding-top: calc(12px + env(safe-area-inset-top)); }
+nav { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+#toast { bottom: calc(136px + env(safe-area-inset-bottom)); }
+.pair { padding-top: calc(40px + env(safe-area-inset-top)); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.keyboard nav { display: none; } /* la place va à la conversation */
+.pair input.code.long { font-size: 18px; letter-spacing: 0; }
+
+#splash { position: fixed; inset: 0; z-index: 5; display: grid; align-content: center; justify-items: center; gap: 6px; background: var(--bg); color: var(--muted); }
+#splash img { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 14px; }
+#splash strong { color: var(--text); font-size: 20px; font-weight: 800; }
+#splash small { margin-top: 18px; opacity: .7; }
+
+#update { position: fixed; z-index: 4; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--panel2); border: 1px solid var(--accent); border-radius: 18px; box-shadow: 0 16px 40px -12px #000c; }
+#update span { flex: 1; font-weight: 700; font-size: 13px; }
+
+.install ol { list-style: none; margin: 22px 0; padding: 0; counter-reset: step; }
+.install li { counter-increment: step; display: flex; gap: 14px; align-items: center; margin-bottom: 10px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.install li::before { content: counter(step); flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: #6cabff1c; color: var(--accent); font-weight: 800; }
