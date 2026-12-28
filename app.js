@@ -44,10 +44,13 @@ const pcs = new Map();
 let view = null, frame = null;
 
 const offKey = (id) => (id === "link" ? "unselected" : `unselected:${id}`); // « link » : le PC d'avant la 1.29
-const newPc = (id, name) => ({
-  id, name,
+const nameKey = (id) => `name:${id}`;
+const newPc = (id, real) => ({
+  id, real, // le nom Windows du PC ; `given` : celui choisi sur ce téléphone, qui reste ici
+  given: stored(nameKey(id), ""),
+  get name() { return this.given || this.real || "PC"; },
   off: new Set(stored(offKey(id), [])), // noms des bots décochés (tous cochés par défaut)
-  data: null, link: { ok: false, text: "Connexion au PC…" },
+  data: null, link: { ok: false, text: () => "Connexion au PC…" },
   chat: [], actions: [], roster: [], pinned: null, cursor: {},
   fresh: false, // a répondu, ou échoué, depuis l'ouverture de l'application
   polling: false, timer: 0,
@@ -56,7 +59,7 @@ const newPc = (id, name) => ({
 function loadPcs() {
   const known = JSON.parse(bm.pcs());
   for (const [id, pc] of pcs) if (!known.some((k) => k.id === id)) { clearTimeout(pc.timer); pcs.delete(id); }
-  for (const { id, name } of known) if (!pcs.has(id)) pcs.set(id, newPc(id, name || "PC"));
+  for (const { id, name } of known) if (!pcs.has(id)) pcs.set(id, newPc(id, name));
   if (!pcs.has(view?.id)) view = pcs.get(stored("pc", "")) ?? [...pcs.values()][0] ?? null;
 }
 
@@ -149,12 +152,12 @@ async function poll(pc = view) {
       pc.cursor = { boot: d.boot, after_chat: pc.chat.at(-1)?.id ?? pc.cursor.after_chat ?? 0, after_action: pc.actions.at(-1)?.id ?? pc.cursor.after_action ?? 0 };
       if (d.roster) { pc.roster = d.roster; pc.pinned = d.pinned ?? null; } // null : PC trop ancien pour les épingles
       pc.data = d;
-      pc.name = r.pc || pc.name;
-      pc.link = { ok: true, far: r.via !== "wifi", text: `${pc.name} · ${r.via === "wifi" ? "Wi-Fi maison" : "à distance"}` };
+      pc.real = r.pc || pc.real;
+      pc.link = { ok: true, far: r.via !== "wifi", text: () => `${pc.name} · ${r.via === "wifi" ? "Wi-Fi maison" : "à distance"}` };
     } else {
       pc.link = r.revoked
-        ? { ok: false, revoked: true, text: `${pc.name} n'autorise plus ce téléphone` }
-        : { ok: false, text: `${pc.name} injoignable : allumé, avec Bots Manager ouvert ?`, hint: bm.farOnly ? "Vérifier aussi, dans Paramètres sur ce PC : « Aussi en dehors de chez moi » coché, et cet appareil toujours dans « Appareils autorisés »."
+        ? { ok: false, revoked: true, text: () => `${pc.name} n'autorise plus ce téléphone` }
+        : { ok: false, text: () => `${pc.name} injoignable : allumé, avec Bots Manager ouvert ?`, hint: bm.farOnly ? "Vérifier aussi, dans Paramètres sur ce PC : « Aussi en dehors de chez moi » coché, et cet appareil toujours dans « Appareils autorisés »."
             : r.wifiOnly && "Hors de la maison, il faut avoir coché « Aussi en dehors de chez moi » dans Paramètres sur ce PC." };
     }
     pc.fresh = true;
@@ -350,6 +353,23 @@ function confirmBox(text, yes, run) {
   document.body.append(box);
 }
 
+// Le nom choisi ne sert qu'à l'affichage sur ce téléphone ; vide, le PC reprend le sien.
+function renamePc() {
+  const pc = view;
+  const input = h("input", { maxlength: "40", autocomplete: "off", spellcheck: "false", enterkeyhint: "done", placeholder: pc.real || "PC", "aria-label": "Nom du PC", value: pc.name });
+  const box = h("div", { class: "modal" }, h("div", {}, h("p", {}, "Nom de ce PC sur ce téléphone :"),
+    h("form", { onsubmit: (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      pc.given = name === pc.real ? "" : name;
+      pc.given ? keep(nameKey(pc.id), pc.given) : localStorage.removeItem(nameKey(pc.id));
+      box.remove(); render(); toast(`PC renommé : ${pc.name}`);
+    } }, input, h("p", { class: "muted small" }, `Laisser vide pour reprendre son nom d'origine${pc.real ? ` (${pc.real})` : ""}.`),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: () => box.remove() }, "Annuler"), h("button", { class: "btn primary" }, "Enregistrer")))));
+  document.body.append(box);
+  input.select();
+}
+
 function addPc() {
   ui.adding = true;
   frame = null;
@@ -360,7 +380,7 @@ function forget() {
   const pc = view;
   confirmBox(`Oublier ${pc.name} ? Il faudra refaire l'appairage avec ce PC.`, "Oublier", async () => {
     if (pc.link.ok) await rpc("unpair", {}, pc);
-    bm.forget(pc.id); localStorage.removeItem(offKey(pc.id)); loadPcs(); view ? show(view) : render();
+    bm.forget(pc.id); localStorage.removeItem(offKey(pc.id)); localStorage.removeItem(nameKey(pc.id)); loadPcs(); view ? show(view) : render();
   });
 }
 
@@ -393,7 +413,7 @@ function buildFrame() {
       h("button", { class: "btn danger", onclick: () => order("disconnect", {}, "Déconnexion demandée") }, "Déconnecter")),
     tabs: h("nav", {}, TABS.map(([id, label]) => h("button", { "data-tab": id, onclick: () => { ui.tab = id; keep("tab", id); render(true); poll(); } }, label))),
   };
-  $app.replaceChildren(h("header", {}, f.status, h("div", { class: "tools" }, h("button", { class: "ghost", onclick: addPc }, "+ PC"), h("button", { class: "ghost", onclick: forget }, "Oublier"))), f.pcs, f.page, f.composer, f.bar, f.tabs);
+  $app.replaceChildren(h("header", {}, f.status, h("div", { class: "tools" }, h("button", { class: "ghost", onclick: addPc }, "+ PC"), h("button", { class: "ghost pencil", "aria-label": "Renommer ce PC", onclick: renamePc }), h("button", { class: "ghost", onclick: forget }, "Oublier"))), f.pcs, f.page, f.composer, f.bar, f.tabs);
   return f;
 }
 
@@ -416,7 +436,7 @@ function render(changedTab = false) {
   if (ui.adding) return;
   if (!view) { frame = null; pairScreen(); return; }
   if (!frame?.page.isConnected) frame = buildFrame();
-  frame.status.replaceChildren(h("span", { class: `dot ${view.link.ok ? "on" : "off"}` }), view.link.text);
+  frame.status.replaceChildren(h("span", { class: `dot ${view.link.ok ? "on" : "off"}` }), view.link.text());
   renderPcs();
   frame.composer.hidden = ui.tab !== "chat";
   frame.bar.hidden = ui.tab !== "bots";
@@ -425,7 +445,7 @@ function render(changedTab = false) {
   const stick = changedTab || !log || frame.page.scrollHeight - frame.page.scrollTop - frame.page.clientHeight < 60;
   const top = frame.page.scrollTop, strip = frame.page.querySelector(".chips.scroll")?.scrollLeft ?? 0;
   frame.page.classList.toggle("stale", !view.link.ok);
-  frame.page.replaceChildren(...(view.data ? PAGES[ui.tab]().flat(3).filter(Boolean) : [h("p", { class: "muted" }, view.link.text)]));
+  frame.page.replaceChildren(...(view.data ? PAGES[ui.tab]().flat(3).filter(Boolean) : [h("p", { class: "muted" }, view.link.text())]));
   if (view.link.hint) frame.page.prepend(h("p", { class: "muted small" }, view.link.hint));
   if (view.link.revoked) frame.page.prepend(h("button", { class: "btn primary wide repair", onclick: addPc }, "Refaire l'appairage"));
   const isLog = ui.tab === "chat" || ui.tab === "journal";
