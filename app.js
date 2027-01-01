@@ -276,7 +276,7 @@ const PAGES = {
       !bots().length && h("p", { class: "muted" }, "Aucun bot sur le PC.")];
   },
   wealth() {
-    const list = selected();
+    const list = selected().filter((b) => b.state !== "offline" && b.state !== "error"); // argent : les bots en ligne seulement
     const value = (n) => (n == null ? "—" : String(n));
     const money = (c) => (c == null ? "—" : `${(c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`);
     const sum = (f) => (list.some((b) => b.keys?.[f] != null) ? list.reduce((a, b) => a + (b.keys?.[f] ?? 0), 0) : null);
@@ -286,6 +286,7 @@ const PAGES = {
       h("button", { class: "btn wide", onclick: refreshWealth }, "↻ Actualiser (/keys, /money et /points)"),
       h("div", { class: "card total" }, h("div", { class: "line" }, h("strong", {}, `Total (${list.length} bot(s))`), h("strong", { class: "cash" }, money(sum("money_cents")))),
         h("div", { class: "cells" }, cells(sum))),
+      !list.length && h("p", { class: "muted" }, "Aucun bot en ligne."),
       list.map((b) => h("div", { class: "card" }, h("div", { class: "line" }, h("strong", {}, b.name), h("span", { class: "cash" }, money(b.keys?.money_cents))),
         h("div", { class: "cells" }, cells((f) => b.keys?.[f])),
         h("div", { class: "line potion" }, h("span", { class: "muted" }, "Potion restante"), h("strong", {}, potionLeft(b.keys, view.data.now))))),
