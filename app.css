@@ -67,6 +67,9 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
 .player { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-left: 14px; margin-bottom: 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
 .player .name { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #c9d1e0; }
 .player .presence { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+h2.server::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--server); }
+h2.server { border-top: 3px solid var(--server); padding-top: 12px; overflow-wrap: anywhere; }
+.server-tag { flex: none; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 700; color: var(--server); border: 1px solid var(--server); border-radius: 99px; padding: 2px 8px; }
 .player.here { border-color: #3ddc9788; background: #3ddc9712; }
 .player.away { background: #0d121d; border-color: #252e42; color: #7d879d; }
 .player.away .name { color: #7d879d; }

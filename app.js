@@ -150,7 +150,7 @@ async function poll(pc = view) {
       pc.chat.push(...d.chat); pc.actions.push(...d.actions);
       pc.chat.splice(0, pc.chat.length - 300); pc.actions.splice(0, pc.actions.length - 200);
       pc.cursor = { boot: d.boot, after_chat: pc.chat.at(-1)?.id ?? pc.cursor.after_chat ?? 0, after_action: pc.actions.at(-1)?.id ?? pc.cursor.after_action ?? 0 };
-      if (d.roster) { pc.roster = d.roster; pc.pinned = d.pinned ?? null; } // null : PC trop ancien pour les épingles
+      if (d.roster) { pc.roster = d.roster; pc.serverNames = d.server_names ?? {}; pc.pinned = d.pinned ?? null; } // null : PC trop ancien pour les épingles
       pc.data = d;
       pc.real = r.pc || pc.real;
       pc.link = { ok: true, far: r.via !== "wifi", text: () => `${pc.name} · ${r.via === "wifi" ? "Wi-Fi maison" : "à distance"}` };
@@ -326,11 +326,19 @@ const PAGES = {
     const list = [...view.roster].sort((a, b) => (a.order ?? "￿").localeCompare(b.order ?? "￿") || a.name.localeCompare(b.name));
     const low = (s) => s.toLowerCase(), pins = view.pinned ?? [], live = view.data.live ?? list.length > 0;
     const isPinned = new Set(pins.map(low)), here = new Set(list.map((p) => low(p.name)));
+    // Plusieurs serveurs (ou un autre que celui choisi sur le PC) : un titre coloré par serveur, et son nom sur les épinglés.
+    const same = (a, b) => low(a ?? "").replace(/:25565$/, "") === low(b ?? "").replace(/:25565$/, "");
+    const first = view.data.server, places = [...new Set(list.map((p) => p.server).filter(Boolean))].sort();
+    const title = (s) => view.serverNames?.[s] ?? s;
+    const name = (s) => (places.some((o) => o !== s && title(o) === title(s)) ? s : title(s));
+    const tint = new Map(places.map((s, i) => [s, `--server:${SERVER_COLORS[i % SERVER_COLORS.length]}`]));
+    const named = places.length > 1 || places.some((s) => !same(s, first));
     const row = (p, away = false) => {
       const on = isPinned.has(low(p.name));
       return h("div", { class: `player${away ? " away" : on ? " here" : ""}` },
         on && h("span", { class: "presence" }),
         h("span", { class: "name" }, p.parts.map((x) => h("span", { style: colour(x.color) }, x.text))),
+        on && !away && named && h("span", { class: "server-tag", style: tint.get(p.server) }, name(p.server)),
         away && h("span", { class: "small" }, live ? "hors ligne" : "statut inconnu"),
         view.pinned && h("button", { class: `pin${on ? " on" : ""}`, "aria-label": `${on ? "Retirer l'épingle de" : "Épingler"} ${p.name}`, "aria-pressed": String(on), onclick: () => pin(p.name, !on) }, "📌"));
     };
@@ -338,12 +346,16 @@ const PAGES = {
     const top = list.filter((p) => isPinned.has(low(p.name))), others = list.filter((p) => !isPinned.has(low(p.name)));
     const away = pins.filter((n) => !here.has(low(n))).sort((a, b) => a.localeCompare(b)).map((name) => ({ name, parts: [{ text: name, color: null }] }));
     return [
-      pins.length > 0 && [h("h2", {}, live ? `Épinglés · ${top.length} en ligne sur ${pins.length}` : `Épinglés (${pins.length})`), top.map((p) => row(p)), away.map((p) => row(p, true))],
-      h("h2", {}, `En ligne (${others.length})`),
-      others.map((p) => row(p)),
+      pins.length > 0 && [h("h2", {}, live ? `Épinglés · ${new Set(top.map((p) => low(p.name))).size} en ligne sur ${pins.length}` : `Épinglés (${pins.length})`), top.map((p) => row(p)), away.map((p) => row(p, true))],
+      named ? [...places].sort((a, b) => same(b, first) - same(a, first)).flatMap((s) => {
+        const there = others.filter((p) => p.server === s);
+        return [h("h2", { class: "server", style: tint.get(s) }, `${name(s)} (${there.length})`), ...there.map((p) => row(p))];
+      }) : [h("h2", {}, `En ligne (${others.length})`), ...others.map((p) => row(p))],
       !live && h("p", { class: "muted" }, "Il faut au moins un bot en jeu pour voir les joueurs du serveur.")];
   },
 };
+
+const SERVER_COLORS = ["#6cabff", "#ff9f43", "#b58cff", "#2dd4bf", "#ff7eb6", "#d4e157"]; // comme sur le PC
 
 const TABS = [["bots", "Bots"], ["wealth", "Argent"], ["potions", "Potions"], ["sequences", "Séquences"], ["chat", "Chat"], ["journal", "Journal"], ["players", "Joueurs"]];
 
