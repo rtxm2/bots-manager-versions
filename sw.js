@@ -10,12 +10,12 @@ const FILES = {
   "bridge.js": "7c3e60187db67985ef3f1439849bac7e209f1e059ef393a651e941667b1c0dbd",
   "icon-180.png": "eb9eab96fa16d9e43c55e6f07767134132f1b55af9c3cf72404f57d959724f4f",
   "icon-512.png": "77a75919f0cab6192e47d49680cba1bcd146986b95af8116210fb0c0c386c3f5",
-  "index.html": "6b0c6cb269f76b984cfe9070abfb2e09d031f0f1c57c5e3d2445acc8077b70dc",
+  "index.html": "b6c1580c419c818bbef7400679e10558a51bc4277911e7469aa7d46addf06b11",
   "ios.css": "a2a759bf89936d53419c150d5ae7d471296dcdcf4a18a24c87c5d8220234b2b5",
   "launcher.js": "b4cf3e97cf9e1349f9c45f615646557c8f21e2c2df73fc15239917a9fd1c1e39",
   "manifest.webmanifest": "9c956a7d2d7ba60597e82ed7342f8eecfa132e5a11bda39f4d26aa40e34098ab"
 }; // { nom: sha256 }
-const CACHE = "bots-manager-dfa88a9cac1ae71a";
+const CACHE = "bots-manager-658bd656d946e3f0";
 
 async function take(cache, [name, sha256]) {
   // l'empreinte dans l'adresse évite de recevoir l'ancien fichier, resté dans un cache intermédiaire
