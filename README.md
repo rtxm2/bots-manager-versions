@@ -38,7 +38,7 @@ L'appairage se fait une seule fois par PC. Un téléphone peut garder plusieurs 
 
 ## Faire tourner les bots sur le téléphone d'un ami
 
-Avec **Bots Manager Hôte**, les bots tournent sur le téléphone Android d'un ami, avec sa connexion Wi-Fi. Vous les pilotez depuis votre téléphone, sans PC allumé.
+Avec **Relais Bots**, les bots tournent sur le téléphone Android d'un ami, avec sa connexion Wi-Fi. Vous les pilotez depuis votre téléphone, sans PC allumé.
 
 **Chez votre ami** (Android 8 ou plus récent, 64 bits)
 
@@ -66,7 +66,7 @@ Sur le PC, elles sont automatiques. À chaque ouverture, le launcher cherche la 
 
 Si l'application est déjà ouverte, fermez-la, puis relancez-la par le raccourci pour recevoir la mise à jour.
 
-**Bots Manager Hôte** se met aussi à jour seul, si l'autorisation a été donnée. Sur Android 8 à 11, il faut appuyer sur une notification à chaque nouvelle version.
+**Relais Bots** se met aussi à jour seul, si l'autorisation a été donnée. Sur Android 8 à 11, il faut appuyer sur une notification à chaque nouvelle version.
 
 ## Ce que fait l'application
 
@@ -110,6 +110,6 @@ Dans les [versions publiées](https://github.com/rtxm2/bots-manager-versions/rel
 |---|---|
 | `Installeur.Bots.Manager.exe` | votre PC |
 | `Bots.Manager.apk` | votre téléphone Android, pour piloter les bots |
-| `BotsManagerHote.apk` | le téléphone Android d'un ami, pour y faire tourner les bots |
+| `BotsManagerHote.apk` (Relais Bots) | le téléphone Android d'un ami, pour y faire tourner les bots |
 
 Les autres fichiers servent au launcher. Ce dépôt ne contient pas le code source.
