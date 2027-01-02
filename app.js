@@ -194,7 +194,7 @@ function pairScreen() {
     h("div", { class: "logo" }),
     h("h1", {}, pcs.size ? "Ajouter un PC" : "Bots Manager"),
     h("p", {}, `Sur le PC : Paramètres → cocher « Piloter les bots depuis mon téléphone » → ${bm.farOnly ? "« Appairer à distance ou un iPhone »" : "« Appairer un téléphone »"}.`),
-    h("p", { class: "muted" }, "Téléphone qui héberge : saisir le code affiché par « Bots Manager Hôte »."),
+    h("p", { class: "muted" }, "Téléphone qui héberge : saisir le code affiché par « Relais Bots »."),
     bm.farOnly && h("p", { class: "muted" }, "Puis saisir ici le code affiché (on peut le coller). C'est à faire une seule fois par PC."),
     !bm.farOnly && h("p", { class: "muted" }, "Puis saisir ici le code affiché (même Wi-Fi que le PC). C'est à faire une seule fois par PC."),
     !bm.farOnly && h("p", { class: "muted" }, "PC sur un autre réseau ? Choisir « Appairer à distance » sur le PC et saisir le code long (on peut le coller)."),
