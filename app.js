@@ -194,12 +194,78 @@ function pairScreen() {
     h("div", { class: "logo" }),
     h("h1", {}, pcs.size ? "Ajouter un PC" : "Bots Manager"),
     h("p", {}, `Sur le PC : Paramètres → cocher « Piloter les bots depuis mon téléphone » → ${bm.farOnly ? "« Appairer à distance ou un iPhone »" : "« Appairer un téléphone »"}.`),
+    h("p", { class: "muted" }, "Téléphone qui héberge : saisir le code affiché par « Bots Manager Hôte »."),
     bm.farOnly && h("p", { class: "muted" }, "Puis saisir ici le code affiché (on peut le coller). C'est à faire une seule fois par PC."),
     !bm.farOnly && h("p", { class: "muted" }, "Puis saisir ici le code affiché (même Wi-Fi que le PC). C'est à faire une seule fois par PC."),
     !bm.farOnly && h("p", { class: "muted" }, "PC sur un autre réseau ? Choisir « Appairer à distance » sur le PC et saisir le code long (on peut le coller)."),
     code, go, pcs.size > 0 && h("button", { class: "btn wide", onclick: () => { ui.adding = false; render(); } }, "Annuler"), status,
     bm.farOnly ? h("p", { class: "muted small" }, `Version ${bm.version}`)
       : h("details", {}, h("summary", {}, "Le PC n'est pas trouvé ?"), h("p", { class: "muted" }, "Saisir son adresse, affichée dans Paramètres sur le PC :"), host)));
+}
+
+// ---------------------------------------------------------------- téléphone qui héberge
+
+// Un téléphone hôte n'a pas d'interface pour ses comptes : tout se règle d'ici.
+function hostPanel() {
+  const pc = view;
+  const box = h("div", { class: "modal sheet" });
+  const body = h("div", {});
+  const note = h("p", { class: "muted small" });
+  const say = (text, bad = false) => { note.className = bad ? "bad small" : "muted small"; note.textContent = text; };
+  const send = async (cmd, args) => {
+    const r = await rpc(cmd, args, pc);
+    if (!r.ok) { say(r.error || "Impossible", true); return null; }
+    poll(pc);
+    return r.data;
+  };
+  const server = h("input", { autocomplete: "off", autocapitalize: "off", spellcheck: "false", value: pc.data?.server ?? "", "aria-label": "Adresse du serveur" });
+  const name = h("input", { maxlength: "16", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "Pseudo" });
+  const password = h("input", { type: "password", autocomplete: "off", placeholder: "Mot de passe du serveur" });
+  const accounts = h("div", {});
+  const list = () => accounts.replaceChildren(...(pc.data?.bots ?? []).map((b) => h("div", { class: "line account" }, h("strong", {}, b.name),
+    h("button", { class: "ghost", onclick: () => confirmBox(`Retirer ${b.name} de ce téléphone ?`, "Retirer", async () => {
+      if (await send("host_remove_account", { index: b.i, name: b.name })) { await poll(pc); say(`${b.name} retiré`); setTimeout(list, 600); }
+    }) }, "Retirer"))));
+
+  // la sauvegarde du PC contient tous les comptes : seuls ceux cochés partent sur ce téléphone
+  const picked = h("div", {});
+  const file = h("input", { type: "file", accept: ".json,application/json" });
+  file.addEventListener("change", async () => {
+    let backup;
+    try { backup = JSON.parse((await file.files[0].text()).replace(/^\uFEFF/, "")); } catch { backup = null; }
+    if (backup?.horizon_manager !== "sauvegarde") return say("Ce n'est pas une sauvegarde de Bots Manager", true);
+    const boxes = (backup.bots ?? []).filter((b) => !b.microsoft).map((b) => [b, h("input", { type: "checkbox" })]);
+    picked.replaceChildren(
+      h("p", { class: "muted small" }, "Coche les comptes à mettre sur ce téléphone. Ses comptes et séquences actuels seront remplacés."),
+      ...boxes.map(([b, check]) => h("label", { class: "line account" }, check, h("strong", {}, b.name))),
+      h("button", { class: "btn primary wide", onclick: async () => {
+        const bots = boxes.filter(([, check]) => check.checked).map(([b]) => b);
+        if (!bots.length) return say("Aucun compte coché", true);
+        // sans les comptes inscrits des autres bots
+        const done = await send("host_import", { text: JSON.stringify({ ...backup, bots }) });
+        if (done) { picked.replaceChildren(); file.value = ""; say(`${done.bots} compte(s) et ${done.sequences} séquence(s) sur le téléphone`); setTimeout(list, 1500); }
+      } }, "Envoyer sur le téléphone"));
+  });
+  const code = h("p", { class: "paircode" });
+  body.append(
+    h("h2", {}, "Téléphone qui héberge"),
+    h("h2", {}, "Depuis la sauvegarde du PC"),
+    h("p", { class: "muted small" }, "Sur le PC : « Comptes et bots », exporter les bots et séquences, puis choisir le fichier ici."),
+    file, picked,
+    h("h2", {}, "Serveur"), server,
+    h("button", { class: "btn wide", onclick: async () => { if (await send("host_set_server", { server: server.value })) say("Serveur enregistré"); } }, "Enregistrer le serveur"),
+    h("h2", {}, "Comptes"), accounts, name, password,
+    h("button", { class: "btn wide", onclick: async () => {
+      if (await send("host_add_account", { name: name.value.trim(), password: password.value })) {
+        say(`${name.value.trim()} ajouté`); name.value = password.value = ""; setTimeout(list, 600);
+      }
+    } }, "Ajouter le compte"),
+    h("h2", {}, "Un autre appareil pour toi"),
+    h("button", { class: "btn wide", onclick: async () => { const r = await send("host_new_code", {}); if (r) { code.textContent = r.code; say("Saisis ce code sur l'autre appareil (valable 24 h)."); } } }, "Obtenir un code"),
+    code);
+  box.append(h("div", {}, body, note, h("button", { class: "btn primary wide", onclick: () => box.remove() }, "Fermer")));
+  list();
+  document.body.append(box);
 }
 
 // ---------------------------------------------------------------- écrans
@@ -270,10 +336,12 @@ const stopButton = () => h("button", { class: "btn danger wide", onclick: () => 
 const PAGES = {
   bots() {
     const d = view.data, online = bots().filter((b) => b.state === "in_game").length;
-    return [selection(),
+    return [d.host && h("button", { class: "btn wide", onclick: hostPanel }, "⚙ Comptes et serveur de ce téléphone"),
+      d.host && !d.wifi && h("p", { class: "bad small" }, "Le téléphone qui héberge n'est pas sur le Wi-Fi : les bots sont arrêtés."),
+      selection(),
       h("p", { class: "muted small" }, `${online} en jeu · ${d.server}${d.profile ? ` · profil ${d.profile}` : ""}${d.demo ? " · mode démo" : ""}${d.hidden ? ` · ${d.hidden} bot(s) d'autres profils masqué(s)` : ""}`),
       bots().map(botRow),
-      !bots().length && h("p", { class: "muted" }, "Aucun bot sur le PC.")];
+      !bots().length && h("p", { class: "muted" }, d.host ? "Aucun compte : ajoute-les avec le bouton ci-dessus." : "Aucun bot sur le PC.")];
   },
   wealth() {
     const list = selected().filter((b) => b.state !== "offline" && b.state !== "error"); // argent : les bots en ligne seulement

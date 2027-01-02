@@ -111,3 +111,11 @@ details p { margin-top: 10px; }
 .modal .actions { display: flex; justify-content: flex-end; gap: 8px; }
 #toast { position: fixed; left: 16px; right: 16px; bottom: 136px; background: #1c2539f5; border: 1px solid var(--ok); border-radius: 14px; padding: 12px 16px; text-align: center; box-shadow: 0 16px 40px -12px #000c; }
 #toast.bad { border-color: var(--bad); }
+
+/* Panneau du téléphone qui héberge : long, il défile dans sa fenêtre. */
+.modal.sheet > div { max-height: 88vh; overflow-y: auto; }
+.modal.sheet ~ .modal { z-index: 20; }
+.modal.sheet input[type="password"], .modal.sheet input:not([type]) { margin-bottom: 10px; width: 100%; background: #0b101b; border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; }
+.modal.sheet input[type="file"] { width: 100%; margin-bottom: 10px; }
+.account { justify-content: space-between; padding: 6px 0; gap: 10px; }
+.paircode { font: 700 22px monospace; text-align: center; letter-spacing: 1px; word-break: break-all; user-select: text; -webkit-user-select: text; }
